@@ -1,0 +1,59 @@
+# ── Maven build output ─────────────────────────────────────────────────────
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ── Compiled class files ───────────────────────────────────────────────────
+*.class
+
+# ── Package files ──────────────────────────────────────────────────────────
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# ── IntelliJ IDEA ──────────────────────────────────────────────────────────
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ── Eclipse ────────────────────────────────────────────────────────────────
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+# ── VS Code ────────────────────────────────────────────────────────────────
+.vscode/
+
+# ── NetBeans ───────────────────────────────────────────────────────────────
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ── Spring Boot specific ───────────────────────────────────────────────────
+spring.log
+*.log
+logs/
+
+# ── OS files ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Secrets / Environment ─────────────────────────────────────────────────
+.env
+*.pem
+*.key

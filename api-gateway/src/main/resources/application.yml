@@ -1,0 +1,39 @@
+server:
+  port: 8080   # The single public-facing port for all external traffic
+
+spring:
+  application:
+    name: api-gateway
+
+  # Fetch shared config (Eureka URL) from Config-Server at startup.
+  # 'optional:' = if Config-Server is down, don't fail — use local config below.
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  cloud:
+    gateway:
+      # INTERVIEW CONCEPT: Dynamic Routing via Service Discovery
+      # 'lb://' prefix = Load Balanced. Gateway asks Eureka for instances of that service.
+      # No hardcoded IPs! If claim-service runs on port 8081 OR 8091 (two instances),
+      # Gateway round-robins between them automatically.
+      routes:
+        - id: claim-service-route
+          uri: lb://CLAIM-SERVICE           # 'CLAIM-SERVICE' must match spring.application.name in claim-service
+          predicates:
+            - Path=/api/v1/claims/**         # Route any /api/v1/claims/... request here
+
+        - id: fraud-service-route
+          uri: lb://FRAUD-SERVICE
+          predicates:
+            - Path=/api/v1/fraud/**
+
+      # Make load balancing use Eureka (reactive-compatible)
+      discovery:
+        locator:
+          enabled: true
+
+# Fallback Eureka config in case Config-Server is not running
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

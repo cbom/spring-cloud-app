@@ -1,0 +1,28 @@
+# SHARED CONFIGURATION — Served to ALL services by Config-Server
+# ================================================================
+# INTERVIEW CONCEPT: Externalized Configuration (12-Factor App, Factor III)
+#
+# This file lives inside Config-Server's classpath at: config-repo/application.yml
+# Every service that connects to Config-Server gets these properties merged
+# with their own local application.yml.
+#
+# VERIFY: Start Config-Server, then open in browser:
+#   http://localhost:8888/application/default
+#   → You'll see this config returned as JSON
+
+# Eureka location — all services need to know where the registry is
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+# Kafka broker address — shared by both producer (claim-service) and consumer (fraud-service)
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+
+  # Redis connection — used by claim-service for distributed caching
+  data:
+    redis:
+      host: localhost
+      port: 6379

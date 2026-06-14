@@ -1,0 +1,18 @@
+server:
+  port: 8761   # Standard port for Eureka Server
+
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # KEY CONCEPT: The Eureka Server should NOT register with itself.
+    # By default, a Eureka instance tries to register with a Eureka server —
+    # but WE are the server. These two lines prevent that self-registration loop.
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/

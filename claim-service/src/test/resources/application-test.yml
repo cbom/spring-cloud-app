@@ -1,0 +1,31 @@
+# TEST CONFIGURATION — Overrides main application.yml during tests
+# =================================================================
+# INTERVIEW CONCEPT: Test Isolation
+# In tests we REPLACE real infrastructure with fast, in-memory alternatives.
+# This means tests run without needing Docker, Kafka, Redis, or Config-Server.
+
+spring:
+  # Skip fetching config from Config-Server during tests
+  cloud:
+    config:
+      enabled: false
+
+  # Use simple in-memory cache instead of Redis
+  # INTERVIEW: Spring Cache abstraction = swap backends without changing @Cacheable code
+  cache:
+    type: simple   # ConcurrentHashMap under the hood — no Redis connection needed
+
+  # Override Redis connection (won't be used since cache.type=simple)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # Kafka auto-configuration still runs but we @MockBean the producer, so no real connection
+  kafka:
+    bootstrap-servers: localhost:9092
+
+# Disable Eureka client registration — tests don't need service discovery
+eureka:
+  client:
+    enabled: false

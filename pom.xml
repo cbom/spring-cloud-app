@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        PARENT POM — The single source of truth for all dependency versions.
+        =====================================================================
+        INTERVIEW CONCEPT: Multi-Module Maven Project
+        Why? Each microservice is a separate Maven module. The parent pom:
+          1. Locks ALL library versions in <dependencyManagement> — child modules
+             just declare <dependency> without a version tag; they inherit it here.
+          2. Lists all child modules in <modules> so `mvn package` from this
+             directory builds everything in the right order.
+    -->
+
+    <groupId>com.example</groupId>
+    <artifactId>spring-cloud-app</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>   <!-- pom packaging = this is a parent, not a jar -->
+
+    <!-- All 5 child modules -->
+    <modules>
+        <module>config-server</module>
+        <module>eureka-server</module>
+        <module>api-gateway</module>
+        <module>claim-service</module>
+        <module>fraud-service</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <spring-boot.version>3.2.5</spring-boot.version>
+        <!-- Spring Cloud 2023.0.x is the release train for Spring Boot 3.2.x -->
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+        <!-- Resilience4j version aligned with Spring Cloud 2023.0.x -->
+        <resilience4j.version>2.2.0</resilience4j.version>
+    </properties>
+
+    <!--
+        dependencyManagement: ONLY declares versions, does NOT add dependencies.
+        Child modules still need to list what they use — but they inherit versions.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Boot BOM (Bill of Materials) — manages Spring Boot library versions -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Spring Cloud BOM — manages Eureka, Gateway, Feign, Config versions -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Resilience4j for Circuit Breaker / Retry annotations -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-spring-boot3</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Makes each module buildable as a standalone Spring Boot fat jar -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

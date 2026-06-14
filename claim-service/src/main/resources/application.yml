@@ -1,0 +1,80 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    # CRITICAL: Must match @FeignClient(name = "CLAIM-SERVICE") and Gateway route uri: lb://CLAIM-SERVICE
+    name: CLAIM-SERVICE
+
+  # Fetch shared config (Eureka URL, Kafka, Redis) from Config-Server
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  # ── H2 In-Memory Database ─────────────────────────────────────────────────
+  # INTERVIEW: H2 is a relational DB that lives entirely in RAM.
+  # Perfect for prototypes — no installation, schema auto-creates from @Entity classes.
+  datasource:
+    url: jdbc:h2:mem:claimdb   # 'mem:claimdb' = in-memory, named 'claimdb'
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:                   # empty password for H2 in-memory
+
+  jpa:
+    hibernate:
+      # create-drop = create tables on startup, drop on shutdown
+      # Hibernate reads @Entity classes and generates CREATE TABLE statements
+      ddl-auto: create-drop
+    show-sql: true              # prints every SQL query to console — great for learning
+
+  # Enable H2 browser console at http://localhost:8081/h2-console
+  # JDBC URL: jdbc:h2:mem:claimdb, User: sa, Password: (empty)
+  h2:
+    console:
+      enabled: true
+
+  # ── Redis Cache ───────────────────────────────────────────────────────────
+  # INTERVIEW: cache.type=redis → Spring uses Redis as the cache backend for @Cacheable
+  # Without this, @Cacheable would use a simple in-memory ConcurrentHashMap (not distributed)
+  cache:
+    type: redis
+    redis:
+      time-to-live: 60000      # Cache entries expire after 60 seconds (60,000 ms)
+
+  # Fallback Redis connection (also provided by Config-Server's shared config)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # ── Kafka Producer ────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# ── Resilience4j Configuration ─────────────────────────────────────────────
+# INTERVIEW: Circuit Breaker States
+#   CLOSED   → Normal operation. Calls go through.
+#   OPEN     → Too many failures. Calls short-circuit to fallback (no attempt made).
+#   HALF-OPEN → Testing recovery. One call allowed through. If OK → CLOSED.
+resilience4j:
+  circuitbreaker:
+    instances:
+      fraudCheck:                     # matches @CircuitBreaker(name = "fraudCheck")
+        sliding-window-size: 5        # track last 5 calls
+        failure-rate-threshold: 50    # open circuit if ≥50% of last 5 calls fail
+        wait-duration-in-open-state: 10s  # stay OPEN for 10 seconds before trying HALF-OPEN
+        permitted-number-of-calls-in-half-open-state: 1
+
+  retry:
+    instances:
+      fraudCheck:                     # matches @Retry(name = "fraudCheck")
+        max-attempts: 3               # try 3 times before giving up
+        wait-duration: 500ms          # wait 0.5 seconds between retries
+
+# Fallback Eureka config if Config-Server not available
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

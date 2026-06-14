@@ -1,0 +1,26 @@
+server:
+  port: 8888   # The well-known port for Spring Cloud Config Server
+
+spring:
+  application:
+    name: config-server
+
+  profiles:
+    active: native   # 'native' = load config files from classpath (not Git)
+                     # Alternative: use 'git' profile + a Git repo URL
+
+  cloud:
+    config:
+      server:
+        native:
+          # Look for service config files in this classpath folder.
+          # When a service requests its config, Config Server looks for:
+          #   config-repo/{service-name}.yml  (service-specific)
+          #   config-repo/application.yml      (shared by all services)
+          search-locations: classpath:/config-repo
+
+# Config-Server does NOT need to register with Eureka or fetch from itself
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false

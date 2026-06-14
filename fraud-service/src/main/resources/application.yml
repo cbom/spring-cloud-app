@@ -1,0 +1,31 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    # CRITICAL: This name is how OTHER services find this service via Eureka.
+    # Claim-Service's Feign client uses @FeignClient(name = "FRAUD-SERVICE") to match this.
+    name: FRAUD-SERVICE
+
+  # Fetch shared config (Eureka URL, Kafka bootstrap-servers) from Config-Server
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  # Kafka Consumer Configuration
+  kafka:
+    # bootstrap-servers comes from config-repo/application.yml (via Config-Server)
+    # But in case Config-Server is down, we fallback to local:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: fraud-group
+      # earliest = start reading from the very first unread message
+      # latest  = only read new messages arriving after this consumer starts
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+# Fallback Eureka config if Config-Server not available
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
